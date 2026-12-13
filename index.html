@@ -388,6 +388,7 @@ a[href="#account"]:hover {
   <a href="#team">Our Team</a>
   <a href="#contact">Contact</a>
   <a href="#account">My Account</a>
+  <a href="#become-seller">Become a Seller</a>
  </div>
 </nav>
 
@@ -940,6 +941,110 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 <!-- END UNIVERSAL ORDER FORM -->
+
+<section id="become-seller" class="section">
+  <div class="heading">
+    <small>CHIEF PUBG STORE</small>
+    <h2>♛ BECOME A SELLER</h2>
+    <p>Apply for your own premium gaming shop.</p>
+  </div>
+
+  <div class="account-box">
+    <h3>SELLER APPLICATION</h3>
+    <p>Submit your details for admin approval.</p>
+
+    <form id="seller-application-form">
+      <input id="seller-name" type="text"
+        placeholder="Full Name" required>
+
+      <input id="seller-shop" type="text"
+        placeholder="Shop Name" required>
+
+      <input id="seller-whatsapp" type="tel"
+        placeholder="WhatsApp Number" required>
+
+      <input id="seller-email" type="email"
+        placeholder="Email Address" required>
+
+      <input id="seller-pubg-name" type="text"
+        placeholder="PUBG In-Game Name" required>
+
+      <input id="seller-pubg-id" type="text"
+        placeholder="PUBG ID" required>
+
+      <p>Select items you want to sell:</p>
+
+      <label><input type="checkbox" name="seller-category" value="UC"> UC</label>
+      <label><input type="checkbox" name="seller-category" value="Accounts"> Accounts</label>
+      <label><input type="checkbox" name="seller-category" value="Crates"> Crates</label>
+      <label><input type="checkbox" name="seller-category" value="Other PUBG Items"> Other PUBG Items</label>
+
+      <textarea id="seller-about"
+        placeholder="Tell us about your shop"></textarea>
+
+      <button type="submit">SUBMIT APPLICATION</button>
+
+      <p id="seller-message"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+document.getElementById("seller-application-form")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const client = window.supabaseClient;
+  const message = document.getElementById("seller-message");
+  const button = this.querySelector('button[type="submit"]');
+
+  const { data: { user }, error: authError } =
+    await client.auth.getUser();
+
+  if (authError || !user) {
+    message.textContent = "Please login to submit your application.";
+    return;
+  }
+
+  const categories = Array.from(
+    document.querySelectorAll(
+      'input[name="seller-category"]:checked'
+    )
+  ).map(item => item.value);
+
+  if (categories.length === 0) {
+    message.textContent = "Please select at least one category.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Submitting application...";
+
+  const { error } = await client
+    .from("seller_applications")
+    .insert({
+      user_id: user.id,
+      full_name: document.getElementById("seller-name").value.trim(),
+      shop_name: document.getElementById("seller-shop").value.trim(),
+      whatsapp: document.getElementById("seller-whatsapp").value.trim(),
+      email: document.getElementById("seller-email").value.trim(),
+      pubg_name: document.getElementById("seller-pubg-name").value.trim(),
+      pubg_id: document.getElementById("seller-pubg-id").value.trim(),
+      selling_categories: categories,
+      about_shop: document.getElementById("seller-about").value.trim()
+    });
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Application submitted successfully! Await admin approval.";
+  this.reset();
+});
+</script>
 
 </body>
 </html>
