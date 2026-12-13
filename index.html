@@ -390,6 +390,11 @@ a[href="#account"]:hover {
   font-weight: 900;
   cursor: pointer;
 }
+ /* SELLER OPTION HIDDEN BY DEFAULT */
+.navlinks a[href="#become-seller"],
+#become-seller {
+  display: none;
+}
 </style>
 </head>
 
@@ -1074,6 +1079,34 @@ document.getElementById("seller-application-form")
   this.reset();
 });
 </script>
+<script>
+(async function () {
+  const client = window.supabaseClient;
 
+  const sellerLink = document.querySelector(
+    '.navlinks a[href="#become-seller"]'
+  );
+
+  const sellerSection = document.getElementById("become-seller");
+
+  async function updateSellerAccess() {
+    const { data: { session } } = await client.auth.getSession();
+
+    if (session) {
+      sellerLink.style.display = "inline-block";
+      sellerSection.style.display = "block";
+    } else {
+      sellerLink.style.display = "none";
+      sellerSection.style.display = "none";
+    }
+  }
+
+  await updateSellerAccess();
+
+  client.auth.onAuthStateChange(() => {
+    updateSellerAccess();
+  });
+})();
+</script>
 </body>
 </html>
